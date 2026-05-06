@@ -1,0 +1,321 @@
+import React, { useMemo, useState } from "react";
+
+import { motion, AnimatePresence } from "framer-motion";
+
+import { Button } from "@/components/ui/button";
+
+import { Card, CardContent } from "@/components/ui/card";
+
+import { Input } from "@/components/ui/input";
+
+import { Footprints, RotateCcw, Trophy, Plus } from "lucide-react";
+
+export default function TrailChumpStepCounter() {
+
+  const GOAL = 10000;
+
+  const [steps, setSteps] = useState(6420);
+
+  const [customSteps, setCustomSteps] = useState("");
+
+  const progress = Math.min((steps / GOAL) * 100, 100);
+
+  const stepsLeft = Math.max(GOAL - steps, 0);
+
+  const goalHit = steps >= GOAL;
+
+  const trailMessage = useMemo(() => {
+
+    if (goalHit) return "Pelican unlocked. You got chumpy today.";
+
+    if (steps >= 7500) return "Almost there. The pelican is circling overhead.";
+
+    if (steps >= 5000) return "Halfway-ish. Keep waddling with purpose.";
+
+    if (steps > 0) return "Every step forward is worth celebrating.";
+
+    return "Start the day. Chase the pelican.";
+
+  }, [steps, goalHit]);
+
+  const addSteps = (amount) => {
+
+    setSteps((current) => Math.max(current + amount, 0));
+
+  };
+
+  const addCustomSteps = () => {
+
+    const amount = Number(customSteps);
+
+    if (!Number.isFinite(amount) || amount <= 0) return;
+
+    addSteps(amount);
+
+    setCustomSteps("");
+
+  };
+
+  return (
+
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-emerald-950 to-stone-900 p-4 text-white">
+
+      <div className="mx-auto flex min-h-screen max-w-4xl items-center justify-center">
+
+        <Card className="w-full overflow-hidden rounded-3xl border-white/10 bg-white/10 text-white shadow-2xl backdrop-blur">
+
+          <CardContent className="p-6 sm:p-10">
+
+            <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+              <div>
+
+                <p className="mb-2 text-sm font-semibold uppercase tracking-[0.25em] text-emerald-300">
+
+                  Trail Chump Daily Steps
+
+                </p>
+
+                <h1 className="text-4xl font-black tracking-tight sm:text-6xl">
+
+                  Get Chumpy
+
+                </h1>
+
+              </div>
+
+              <div className="rounded-2xl bg-black/30 p-4 text-center">
+
+                <Footprints className="mx-auto mb-2 h-8 w-8 text-emerald-300" />
+
+                <p className="text-sm text-white/70">Daily Goal</p>
+
+                <p className="text-2xl font-black">10,000</p>
+
+              </div>
+
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+
+              <div className="rounded-3xl bg-black/25 p-6">
+
+                <div className="mb-4 flex items-end justify-between gap-4">
+
+                  <div>
+
+                    <p className="text-sm text-white/60">Today&apos;s Steps</p>
+
+                    <p className="text-6xl font-black tracking-tight">
+
+                      {steps.toLocaleString()}
+
+                    </p>
+
+                  </div>
+
+                  <div className="text-right">
+
+                    <p className="text-sm text-white/60">Progress</p>
+
+                    <p className="text-3xl font-black">{Math.round(progress)}%</p>
+
+                  </div>
+
+                </div>
+
+                <div className="mb-5 h-5 overflow-hidden rounded-full bg-white/10">
+
+                  <motion.div
+
+                    className="h-full rounded-full bg-emerald-400"
+
+                    initial={{ width: 0 }}
+
+                    animate={{ width: `${progress}%` }}
+
+                    transition={{ type: "spring", stiffness: 80, damping: 18 }}
+
+                  />
+
+                </div>
+
+                <p className="mb-6 text-lg text-white/80">{trailMessage}</p>
+
+                {!goalHit ? (
+
+                  <p className="mb-6 rounded-2xl bg-white/10 p-4 text-white/80">
+
+                    Only <span className="font-black text-emerald-300">{stepsLeft.toLocaleString()}</span> steps until your pelican appears.
+
+                  </p>
+
+                ) : (
+
+                  <p className="mb-6 rounded-2xl bg-emerald-400/20 p-4 font-bold text-emerald-100">
+
+                    Goal crushed. The Trail Chump pelican has entered the chat.
+
+                  </p>
+
+                )}
+
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+
+                  {[250, 500, 1000, 2500].map((amount) => (
+
+                    <Button
+
+                      key={amount}
+
+                      onClick={() => addSteps(amount)}
+
+                      className="rounded-2xl bg-emerald-400 font-bold text-slate-950 hover:bg-emerald-300"
+
+                    >
+
+                      <Plus className="mr-1 h-4 w-4" /> {amount}
+
+                    </Button>
+
+                  ))}
+
+                </div>
+
+                <div className="mt-4 flex gap-3">
+
+                  <Input
+
+                    value={customSteps}
+
+                    onChange={(event) => setCustomSteps(event.target.value)}
+
+                    placeholder="Add custom steps"
+
+                    inputMode="numeric"
+
+                    className="rounded-2xl border-white/10 bg-white/10 text-white placeholder:text-white/40"
+
+                  />
+
+                  <Button onClick={addCustomSteps} className="rounded-2xl font-bold">
+
+                    Add
+
+                  </Button>
+
+                </div>
+
+                <Button
+
+                  onClick={() => setSteps(0)}
+
+                  variant="ghost"
+
+                  className="mt-4 rounded-2xl text-white/70 hover:bg-white/10 hover:text-white"
+
+                >
+
+                  <RotateCcw className="mr-2 h-4 w-4" /> Reset day
+
+                </Button>
+
+              </div>
+
+              <div className="flex min-h-[360px] items-center justify-center rounded-3xl bg-gradient-to-b from-sky-900/70 to-emerald-900/50 p-6 text-center">
+
+                <AnimatePresence mode="wait">
+
+                  {goalHit ? (
+
+                    <motion.div
+
+                      key="pelican"
+
+                      initial={{ scale: 0.3, opacity: 0, rotate: -15 }}
+
+                      animate={{ scale: 1, opacity: 1, rotate: 0 }}
+
+                      exit={{ scale: 0.5, opacity: 0 }}
+
+                      transition={{ type: "spring", stiffness: 120, damping: 12 }}
+
+                    >
+
+                      <div className="mx-auto mb-5 flex h-48 w-48 items-center justify-center rounded-full bg-white text-8xl shadow-2xl">
+
+                        🦤
+
+                      </div>
+
+                      <div className="rounded-3xl bg-black/35 p-5">
+
+                        <Trophy className="mx-auto mb-3 h-10 w-10 text-yellow-300" />
+
+                        <h2 className="mb-2 text-3xl font-black">Pelican Reward</h2>
+
+                        <p className="text-white/75">
+
+                          10,000 steps. Zero excuses. Maximum waddle energy.
+
+                        </p>
+
+                      </div>
+
+                    </motion.div>
+
+                  ) : (
+
+                    <motion.div
+
+                      key="locked"
+
+                      initial={{ opacity: 0, y: 12 }}
+
+                      animate={{ opacity: 1, y: 0 }}
+
+                      exit={{ opacity: 0, y: -12 }}
+
+                    >
+
+                      <div className="mx-auto mb-5 flex h-48 w-48 items-center justify-center rounded-full bg-black/25 text-7xl opacity-60 blur-[1px]">
+
+                        🦤
+
+                      </div>
+
+                      <h2 className="mb-2 text-3xl font-black">Pelican Locked</h2>
+
+                      <p className="text-white/70">
+
+                        Hit 10,000 steps to unlock today&apos;s ridiculous Trail Chump victory bird.
+
+                      </p>
+
+                    </motion.div>
+
+                  )}
+
+                </AnimatePresence>
+
+              </div>
+
+            </div>
+
+            <p className="mt-8 text-center text-sm text-white/50">
+
+              Trail Chump mantra: Every step forward is worth celebrating.
+
+            </p>
+
+          </CardContent>
+
+        </Card>
+
+      </div>
+
+    </div>
+
+  );
+
+}
